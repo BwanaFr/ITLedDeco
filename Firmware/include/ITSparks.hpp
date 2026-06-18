@@ -24,7 +24,7 @@ private:
     fl::u8 randomLight_;                //!<< Random light amount
     fl::u8 fadeRate_;                   //!< Fade rate
     fl::u8 baseLight_;                  //!< Base light
-    fl::u8 blurAmount_;                 //!< Blur amount
     unsigned long lastBeatDetected_;    //!< Beat detected time
     fl::u8 beatDetectionAdd_;           //!< Beat detection add value
+    bool randomColor_;                  //!< Random spark color
 };

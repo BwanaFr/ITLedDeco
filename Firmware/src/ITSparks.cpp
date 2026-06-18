@@ -9,7 +9,8 @@ ITSparks::ITSparks(const fl::XYMap &xymap) :
     LedFX{this},
     nbSparks_{10}, rate_{100}, lastGen_{0},
     randomLight_{20}, fadeRate_{20}, baseLight_{4},
-    blurAmount_{2}, lastBeatDetected_{0}, beatDetectionAdd_{0}
+    lastBeatDetected_{0}, beatDetectionAdd_{0},
+    randomColor_{false}
 {
 }
 
@@ -19,19 +20,33 @@ void ITSparks::draw(fl::Fx::DrawContext context)
     if((context.now - lastGen_) >= rate_){
         for(int i=0;i<nbSparks_;++i){
             fl::u16 index = random16(NB_STRIP_LEDS);
-            context.leds[index] = CRGB::White;
+            if(randomColor_){
+                context.leds[index].setHSV(random8(), 255, 255); //CRGB(random8(), random8(), random8());
+            }else{
+                context.leds[index] = CRGB::White;
+            }
             context.leds[index].fadeLightBy(random8(randomLight_));
         }
 
         lastGen_ = context.now;
     }
-    fadeToBlackBy(context.leds, fadeRate_);
     fl::u8 bg = baseLight_;
+    CRGB notBeatBase = CRGB::Black;
+    notBeatBase.addToRGB(bg);
+    bool beatDetected = false;
     if((::millis() - lastBeatDetected_) < 100){
-        bg = fl::clamp((bg + beatDetectionAdd_), 0, 255);
+        beatDetected = true;
     }
     for(int i=0;i<NB_STRIP_LEDS;++i){
-        context.leds[i].addToRGB(bg);
+        if(context.leds[i] != notBeatBase){
+            context.leds[i].fadeToBlackBy(fadeRate_);
+        }
+        if(context.leds[i] == CRGB::Black){
+            context.leds[i] = notBeatBase;
+        }
+        if(beatDetected && (context.leds[i] == notBeatBase)){
+            context.leds[i].addToRGB(beatDetectionAdd_);
+        }
     }
 }
 
@@ -47,8 +62,8 @@ void ITSparks::getCustomConfiguration(JsonObject& obj) const
     createSetting<fl::u8>(obj, "rndLight", "Random fade", randomLight_, 0, 255);
     createSetting<fl::u8>(obj, "fadeRate", "Fade rate", fadeRate_, 0, 255);
     createSetting<fl::u8>(obj, "baseLight", "Base light", baseLight_, 0, 255);
-    createSetting<fl::u8>(obj, "blur", "Blur amount", blurAmount_, 0, 255);
     createSetting<fl::u8>(obj, "sndReactiveAdd", "Beat add", beatDetectionAdd_, 0, 255);
+    createSetting<bool>(obj, "randomColor", "Random color?", randomColor_);
 }
 
 bool ITSparks::setCustomConfiguration(JsonObjectConst obj)
@@ -58,8 +73,8 @@ bool ITSparks::setCustomConfiguration(JsonObjectConst obj)
     setValueIfSet(obj, "rndLight", randomLight_);
     setValueIfSet(obj, "fadeRate", fadeRate_);
     setValueIfSet(obj, "baseLight", baseLight_);
-    setValueIfSet(obj, "blur", blurAmount_);
     setValueIfSet(obj, "sndReactiveAdd", beatDetectionAdd_);
+    setValueIfSet(obj, "randomColor", randomColor_);
     return true;
 }
 

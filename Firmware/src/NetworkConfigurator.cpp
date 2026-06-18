@@ -11,12 +11,24 @@ const IPAddress NetworkConfigurator::apIP_{192, 168, 4, 1};
 const IPAddress NetworkConfigurator::apNetMask_{255, 255, 255, 0};
 TaskHandle_t NetworkConfigurator::networkTask_ = nullptr;
 DNSServer NetworkConfigurator::dnsServer_{};
+bool NetworkConfigurator::disconnected_ = false;
+unsigned long NetworkConfigurator::lastAPDisconnection_ = 0;
 
 void NetworkConfigurator::networkEvent(arduino_event_id_t event)
 {
     switch(event){
         case ARDUINO_EVENT_WIFI_STA_GOT_IP:
             ESP_LOGI(TAG, "Got station IP : %s (MAC : %s)", WiFi.localIP().toString().c_str(), WiFi.macAddress().c_str());
+            break;
+        case ARDUINO_EVENT_WIFI_STA_DISCONNECTED:
+            ESP_LOGI(TAG, "STA disconnected, throttling");
+            disconnected_ = true;
+            lastAPDisconnection_ = millis();
+            WiFi.disconnect();
+            break;
+        case ARDUINO_EVENT_WIFI_STA_CONNECTED:
+            disconnected_ = false;
+            lastAPDisconnection_ = 0;
             break;
     }
 }
@@ -68,6 +80,13 @@ void NetworkConfigurator::networkTask(void* args)
         //TODO: As for SNMP, maybe we can re-write it in a blocking manner?
         dnsServer_.processNextRequest();
         delay(10);
+
+        unsigned long now = millis();
+        if(disconnected_ && ((now - lastAPDisconnection_) > 15000)){
+            ESP_LOGI(TAG, "Trying to reconnect to AP");
+            lastAPDisconnection_ = now;
+            configureStation();
+        }
     }
 }
 
@@ -143,7 +162,6 @@ bool NetworkConfigurator::configureStation()
             ESP_LOGI(TAG, "Station with static IP (%s)", ip.toString().c_str());
             WiFi.config(ip, mask, gw);
         }
-        ESP_LOGI(TAG, "AP : %s (%s)", apSSID.c_str(), apPass.c_str());
         const char* ssid = apSSID.c_str();
         const char* pass = apPass.empty() ? nullptr : apPass.c_str();
         WiFi.begin(ssid, pass);

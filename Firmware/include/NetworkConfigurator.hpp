@@ -24,5 +24,6 @@ private:
     static const IPAddress apNetMask_;
     static TaskHandle_t networkTask_;
     static DNSServer dnsServer_;
-    
+    static bool disconnected_;
+    static unsigned long lastAPDisconnection_;
 };
