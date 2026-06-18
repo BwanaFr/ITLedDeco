@@ -36,7 +36,7 @@
 </body>
 <script>
     var config = null;
-
+    var selected = null;
     function loadConfiguration(){
         fetch('/api/fxConfig')
             .then((response) => {
@@ -48,11 +48,15 @@
             .then((data) => {
                 document.title = "IT Leds configuration";
                 const sel = document.getElementById("fxSelect");
+                for (a in sel.options) { sel.options.remove(0); }
                 for(fxConf in data){
                     const opt = document.createElement("option");
                     opt.value = fxConf;
                     opt.text = fxConf;
                     sel.add(opt);
+                    if(fxConf === selected){
+                        opt.selected = 'selected';
+                    }
                 }
                 config = data;
                 selectChanged();
@@ -79,6 +83,7 @@
                 }
             }
         }
+        selected = fxName;
     }
 
     function createFormControl(el, name){
@@ -182,6 +187,7 @@
         })
         .then((data) => {
             // document.location = "/";
+            loadConfiguration();
             return;
         })
         .catch((error) => {
