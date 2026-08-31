@@ -59,7 +59,11 @@ public:
 
     void beforeDraw() override;
 private:
+#ifdef THIN_LETTERS
     std::array<fl::Particles1d, 5> subStrips_;
+#else
+    std::array<fl::Particles1d, 10> subStrips_;
+#endif
     fl::u8 nbParticules_;
     bool audioReactive_;
     fl::u32 spawnTime_;

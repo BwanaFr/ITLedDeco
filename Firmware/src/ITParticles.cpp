@@ -4,8 +4,18 @@
 ITParticles::ITParticles(fl::u16 num_leds, fl::u8 max_particles, fl::u8 fade_rate) :
             Fx1d{num_leds},
             LedFX{this},
+#ifdef THIN_LETTERS
             subStrips_{fl::Particles1d(LETTER_WIDTH, max_particles, fade_rate), fl::Particles1d(LETTER_HEIGHT, max_particles, fade_rate),
                         fl::Particles1d(LETTER_WIDTH, max_particles, fade_rate), fl::Particles1d(LETTER_HEIGHT, max_particles, fade_rate), fl::Particles1d(LETTER_WIDTH, max_particles, fade_rate)},
+#else
+            subStrips_{ fl::Particles1d(LETTER_WIDTH, max_particles, fade_rate), fl::Particles1d(LETTER_WIDTH, max_particles, fade_rate),
+                        fl::Particles1d(LETTER_HEIGHT, max_particles, fade_rate), fl::Particles1d(LETTER_HEIGHT, max_particles, fade_rate),
+                        fl::Particles1d(LETTER_WIDTH, max_particles, fade_rate), fl::Particles1d(LETTER_WIDTH, max_particles, fade_rate),
+                        fl::Particles1d(LETTER_HEIGHT+2, max_particles, fade_rate), fl::Particles1d(LETTER_HEIGHT+2, max_particles, fade_rate),
+                        fl::Particles1d(LETTER_WIDTH, max_particles, fade_rate), fl::Particles1d(LETTER_WIDTH, max_particles, fade_rate),
+                    },
+
+#endif
             nbParticules_{max_particles}, audioReactive_{true}, spawnTime_{200}, lastSpawn_{0}, lifetime_{4000}, speed_{100}, fadeRate_{2}
 {
     for(fl::Particles1d& p : subStrips_){
@@ -52,11 +62,24 @@ void ITParticles::setOverdrawCount(fl::u8 count)
 
 void ITParticles::draw(DrawContext context)
 {
+#ifdef THIN_LETTERS
     subStrips_[0].draw(DrawContext(context.now, context.leds.subspan(0, LETTER_WIDTH)));
     subStrips_[1].draw(DrawContext(context.now, context.leds.subspan(LETTER_WIDTH, LETTER_HEIGHT)));
     subStrips_[2].draw(DrawContext(context.now, context.leds.subspan(LETTER_WIDTH + LETTER_HEIGHT, LETTER_WIDTH)));
     subStrips_[3].draw(DrawContext(context.now, context.leds.subspan(LETTER_WIDTH * 2 + LETTER_HEIGHT, LETTER_HEIGHT)));
     subStrips_[4].draw(DrawContext(context.now, context.leds.subspan(LETTER_WIDTH * 2 + LETTER_HEIGHT *2, LETTER_WIDTH)));
+#else
+    subStrips_[0].draw(DrawContext(context.now, context.leds.subspan(0, LETTER_WIDTH)));
+    subStrips_[1].draw(DrawContext(context.now, context.leds.subspan(LETTER_WIDTH, LETTER_WIDTH)));
+    subStrips_[2].draw(DrawContext(context.now, context.leds.subspan(LETTER_WIDTH * 2, LETTER_HEIGHT)));
+    subStrips_[3].draw(DrawContext(context.now, context.leds.subspan(LETTER_WIDTH * 2 + LETTER_HEIGHT, LETTER_HEIGHT)));
+    subStrips_[4].draw(DrawContext(context.now, context.leds.subspan(LETTER_WIDTH * 2 + LETTER_HEIGHT * 2, LETTER_WIDTH)));
+    subStrips_[5].draw(DrawContext(context.now, context.leds.subspan(LETTER_WIDTH * 3 + LETTER_HEIGHT * 2, LETTER_WIDTH)));
+    subStrips_[6].draw(DrawContext(context.now, context.leds.subspan(LETTER_WIDTH * 4 + LETTER_HEIGHT * 2, LETTER_HEIGHT + 2)));
+    subStrips_[7].draw(DrawContext(context.now, context.leds.subspan(LETTER_WIDTH * 4 + LETTER_HEIGHT * 3 + 2, LETTER_HEIGHT + 2)));
+    subStrips_[8].draw(DrawContext(context.now, context.leds.subspan(LETTER_WIDTH * 4 + LETTER_HEIGHT * 4 + 4, LETTER_WIDTH)));
+    subStrips_[9].draw(DrawContext(context.now, context.leds.subspan(LETTER_WIDTH * 5 + LETTER_HEIGHT * 4 + 4, LETTER_WIDTH)));
+#endif
 }
 
 void ITParticles::spawnRandomParticle()
