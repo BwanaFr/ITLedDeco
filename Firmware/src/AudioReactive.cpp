@@ -21,6 +21,13 @@ AudioReactive::~AudioReactive()
     fft_.end();
 }
 
+void AudioReactive::reset()
+{
+    fftSample_ = 0;
+    currentResult_ = false;
+    audioAvailable_ = false;
+}
+
 const AudioReactiveData* AudioReactive::process(AudioInput* input)
 {
     size_t count = 0;

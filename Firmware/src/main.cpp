@@ -69,9 +69,9 @@ using namespace fl;
 #define LED_PIN 17              // Onboard led
 
 // // I2S pins for INMP441 microphone (adjust for your board)
-// #define MIC_I2S_WS_PIN GPIO_NUM_37  // Word Select (LRCLK)
-// #define MIC_I2S_SD_PIN GPIO_NUM_35  // Serial Data (DIN)
-// #define MIC_I2S_CLK_PIN GPIO_NUM_36 // Serial Clock (BCLK)
+#define MIC_I2S_WS_PIN GPIO_NUM_15  // Word Select (LRCLK)
+#define MIC_I2S_SD_PIN GPIO_NUM_16  // Serial Data (DIN)
+#define MIC_I2S_CLK_PIN GPIO_NUM_18 // Serial Clock (BCLK)
 
 //External ADC
 #define EXT_I2S_BCLK_PIN GPIO_NUM_5     // Serial Clock (BCLK)
@@ -142,6 +142,7 @@ void configureAudioInput(){
 
         // Start audio capture
         if(audioInput){
+            ESP_LOGI(TAG, "Starting I2C input");
             audioInput->start();
         }
         currentAudioInput = input;
@@ -172,6 +173,7 @@ void audioReactiveTask(void* param){
         if(audioConfigChanged){
             configureAudioInput();
             audioConfigChanged = false;
+            audioReactive.reset();
         }
         if(audioInput){
             //Calling process will wait for samples to be ready on ADC
@@ -189,7 +191,7 @@ void audioReactiveTask(void* param){
                 if(data->beatDetected){
                     onBoardLed = CRGB::White;
                 }else{
-                    onBoardLed.fadeToBlackBy(80);
+                    onBoardLed.fadeToBlackBy(120);
                 }
 #endif
             }
