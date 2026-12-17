@@ -231,6 +231,11 @@ public:
     void getConfiguration(JsonObject& obj, bool full=true, bool withSecrets=true) const override;
     CFG_RESULT setConfiguration(JsonObjectConst obj) override;
 
+    /**
+     * Reset some internal parameters
+     */
+    void reset();
+
 private:
     ESP32S3_FFT fft_;                                               //!< Object to compute FFT
     uint32_t fftSize_;                                              //!< Number of bins in FFT results
